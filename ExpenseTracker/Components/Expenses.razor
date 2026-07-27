@@ -1,0 +1,56 @@
+﻿@page "/expenses"
+@rendermode InteractiveServer
+@inject ExpenseTracker.Services.ExpenseService ExpenseService
+
+<PageTitle>Christa's Coins</PageTitle>
+
+<h3>Dashboard</h3>
+
+<div class="summary-row">
+    <div class="summary-card">
+        <p class="label">Total expenses</p>
+        <p class="value">@ExpenseService.GetTotal().ToString("C")</p>
+    </div>
+    <div class="summary-card">
+        <p class="label">Transactions</p>
+        <p class="value">@expenses.Count</p>
+    </div>
+    <div class="summary-card accent">
+        <p class="label">This month</p>
+        <p class="value">@expenses.Count(e => e.Date.Month == DateTime.Today.Month).ToString()</p>
+    </div>
+</div>
+
+<a href="/add-expense" class="btn btn-accent mb-3">+ Add expense</a>
+
+<div class="transactions-panel">
+    <p style="font-weight:500;margin-bottom:12px;">Recent transactions</p>
+    @foreach (var expense in expenses)
+    {
+        <div class="transaction-row">
+            <div>
+                <div>@expense.Description</div>
+                <div style="font-size:12px;color:var(--text-secondary);">@expense.Category · @expense.Date.ToShortDateString()</div>
+            </div>
+            <div style="display:flex;align-items:center;gap:12px;">
+                <span class="amount-negative">-@expense.Amount.ToString("C")</span>
+                <button class="btn btn-sm" @onclick="() => Delete(expense.Id)">Delete</button>
+            </div>
+        </div>
+    }
+</div>
+
+@code {
+    private List<ExpenseTracker.Models.Expense> expenses = new();
+
+    protected override void OnInitialized()
+    {
+        expenses = ExpenseService.GetAll();
+    }
+
+    private async Task Delete(Guid id)
+    {
+        await ExpenseService.DeleteAsync(id);
+        expenses = ExpenseService.GetAll();
+    }
+}

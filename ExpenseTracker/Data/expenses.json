@@ -1,0 +1,37 @@
+[
+  {
+    "Id": "e8efa720-f351-4869-aba6-6ff901f65a18",
+    "Description": "transport",
+    "Amount": 150,
+    "Category": "Transport",
+    "Date": "2026-07-27T00:00:00+03:00"
+  },
+  {
+    "Id": "873a968c-2be0-46c7-94d3-65592ccdca9a",
+    "Description": "lunch",
+    "Amount": 125,
+    "Category": "Food",
+    "Date": "2026-07-27T00:00:00+03:00"
+  },
+  {
+    "Id": "d07c5a6b-eb48-4af4-9be9-9e55573e24bd",
+    "Description": "transport",
+    "Amount": 50,
+    "Category": "Transport",
+    "Date": "2026-07-27T00:00:00+03:00"
+  },
+  {
+    "Id": "a74e080f-d81c-4c7d-9f36-e3ed3cfb699b",
+    "Description": "transport",
+    "Amount": 50,
+    "Category": "General",
+    "Date": "2026-07-27T00:00:00+03:00"
+  },
+  {
+    "Id": "0fedbdd5-b412-436a-aca6-53057e95e701",
+    "Description": "transport",
+    "Amount": 100,
+    "Category": "Transport",
+    "Date": "2026-07-27T00:00:00+03:00"
+  }
+]
