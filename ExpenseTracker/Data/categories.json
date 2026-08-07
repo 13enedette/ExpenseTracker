@@ -1,0 +1,27 @@
+[
+  {
+    "Id": "c296afcc-ef8f-4125-bbd9-5eaab51cdd41",
+    "Name": "Food",
+    "ColorHex": "#D98E73"
+  },
+  {
+    "Id": "579e1d15-6d36-4763-b378-1c53a54b7b33",
+    "Name": "Transport",
+    "ColorHex": "#B5623F"
+  },
+  {
+    "Id": "39e2e225-a729-481d-b2c5-73707ac17369",
+    "Name": "Bills",
+    "ColorHex": "#8C7F6C"
+  },
+  {
+    "Id": "2efe465a-07a5-4b8b-8580-29cfb6cd918d",
+    "Name": "Entertainment/Enjoyment",
+    "ColorHex": "#5C7A3F"
+  },
+  {
+    "Id": "df4f1b4e-7670-4fa5-94e5-46ca6a38d8db",
+    "Name": "Misc",
+    "ColorHex": "#5C7A3F"
+  }
+]

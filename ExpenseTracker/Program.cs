@@ -7,6 +7,11 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddRazorComponents()
     .AddInteractiveServerComponents();
 builder.Services.AddSingleton<ExpenseService>();
+builder.Services.AddSingleton<CategoryService>();
+builder.Services.AddSingleton<BudgetService>();
+builder.Services.AddSingleton<GoalService>();
+builder.Services.AddSingleton<ProfileService>();
+
 
 var app = builder.Build();
 

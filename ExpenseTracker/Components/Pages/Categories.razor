@@ -1,0 +1,69 @@
+﻿@page "/categories"
+@rendermode InteractiveServer
+@inject ExpenseTracker.Services.CategoryService CategoryService
+@inject ExpenseTracker.Services.ExpenseService ExpenseService
+
+<PageTitle>Christa's Coins</PageTitle>
+
+<h3>Categories</h3>
+
+<div class="transactions-panel" style="margin-bottom:16px;">
+    <p style="font-weight:500;margin-bottom:12px;">Add a category</p>
+    <div style="display:flex;gap:8px;">
+        <input class="form-control" placeholder="e.g. Entertainment" @bind="newCategoryName" @bind:event="oninput" style="max-width:280px;" />
+        <button class="btn btn-accent" @onclick="AddCategory">Add</button>
+    </div>
+</div>
+
+<div class="transactions-panel">
+    <p style="font-weight:500;margin-bottom:12px;">Spending by category</p>
+    @foreach (var cat in categories)
+    {
+        var total = expenses.Where(e => e.Category == cat.Name).Sum(e => e.Amount);
+        var count = expenses.Count(e => e.Category == cat.Name);
+
+        <div class="transaction-row">
+            <div style="display:flex;align-items:center;gap:10px;">
+                <span style="width:10px;height:10px;border-radius:50%;background:@cat.ColorHex;display:inline-block;"></span>
+                <div>
+                    <div>@cat.Name</div>
+                    <div style="font-size:12px;color:var(--text-secondary);">@count transaction@(count == 1 ? "" : "s")</div>
+                </div>
+            </div>
+            <div style="display:flex;align-items:center;gap:12px;">
+                <span>@total.ToString("C")</span>
+                <button class="btn btn-sm" @onclick="() => DeleteCategory(cat.Id)">Delete</button>
+            </div>
+        </div>
+    }
+</div>
+
+@code {
+    private List<ExpenseTracker.Models.Category> categories = new();
+    private List<ExpenseTracker.Models.Expense> expenses = new();
+    private string newCategoryName = string.Empty;
+
+    protected override void OnInitialized()
+    {
+        LoadData();
+    }
+
+    private void LoadData()
+    {
+        categories = CategoryService.GetAll();
+        expenses = ExpenseService.GetAll();
+    }
+
+    private async Task AddCategory()
+    {
+        await CategoryService.AddAsync(newCategoryName);
+        newCategoryName = string.Empty;
+        LoadData();
+    }
+
+    private async Task DeleteCategory(Guid id)
+    {
+        await CategoryService.DeleteAsync(id);
+        LoadData();
+    }
+}

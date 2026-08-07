@@ -1,12 +1,5 @@
 [
   {
-    "Id": "e8efa720-f351-4869-aba6-6ff901f65a18",
-    "Description": "transport",
-    "Amount": 150,
-    "Category": "Transport",
-    "Date": "2026-07-27T00:00:00+03:00"
-  },
-  {
     "Id": "873a968c-2be0-46c7-94d3-65592ccdca9a",
     "Description": "lunch",
     "Amount": 125,
@@ -21,17 +14,192 @@
     "Date": "2026-07-27T00:00:00+03:00"
   },
   {
-    "Id": "a74e080f-d81c-4c7d-9f36-e3ed3cfb699b",
-    "Description": "transport",
-    "Amount": 50,
+    "Id": "7c5e6f20-1861-419f-9112-0642e663f255",
+    "Description": "sweets",
+    "Amount": 30,
     "Category": "General",
     "Date": "2026-07-27T00:00:00+03:00"
   },
   {
-    "Id": "0fedbdd5-b412-436a-aca6-53057e95e701",
+    "Id": "7d4db8bc-d550-4a0a-991c-9030fd6b0796",
+    "Description": "lunch and snacks",
+    "Amount": 256,
+    "Category": "Food",
+    "Date": "2026-07-28T00:00:00+03:00"
+  },
+  {
+    "Id": "9f203858-1cc0-4de0-a7ee-ac0924a3b304",
     "Description": "transport",
-    "Amount": 100,
+    "Amount": 40,
     "Category": "Transport",
-    "Date": "2026-07-27T00:00:00+03:00"
+    "Date": "2026-07-28T00:00:00+03:00"
+  },
+  {
+    "Id": "475864ee-f50b-4d46-ae8f-c30a8377373a",
+    "Description": "lunch",
+    "Amount": 150,
+    "Category": "Food",
+    "Date": "2026-07-29T00:00:00"
+  },
+  {
+    "Id": "11dfc8c9-ef0f-4838-bd00-21c406e1aedb",
+    "Description": "transport",
+    "Amount": 40,
+    "Category": "Bills",
+    "Date": "2026-07-29T00:00:00"
+  },
+  {
+    "Id": "df377e24-a6f2-4ab1-a396-d26bda831416",
+    "Description": "bundles",
+    "Amount": 50,
+    "Category": "Bills",
+    "Date": "2026-07-29T00:00:00"
+  },
+  {
+    "Id": "a35406f7-184a-4a13-bff8-9e1fde6fdc2c",
+    "Description": "clothes ",
+    "Amount": 550,
+    "Category": "Bills",
+    "Date": "2026-07-30T00:00:00+03:00"
+  },
+  {
+    "Id": "5a751a5c-8dad-46e2-a223-3aa8ab25502e",
+    "Description": "transport",
+    "Amount": 130,
+    "Category": "Transport",
+    "Date": "2026-07-30T00:00:00+03:00"
+  },
+  {
+    "Id": "dc24aa0a-d315-49d6-bfab-afc8e578a138",
+    "Description": "movies",
+    "Amount": 650,
+    "Category": "Entertainment/Enjoyment",
+    "Date": "2026-07-30T00:00:00+03:00"
+  },
+  {
+    "Id": "a7a7f12f-8a5f-48ab-802c-0f85fdcead5e",
+    "Description": "transport",
+    "Amount": 30,
+    "Category": "Transport",
+    "Date": "2026-07-29T00:00:00"
+  },
+  {
+    "Id": "638bc4af-e883-4eb2-ac9e-959d4fdca264",
+    "Description": "sweets",
+    "Amount": 35,
+    "Category": "Bills",
+    "Date": "2026-07-31T00:00:00+03:00"
+  },
+  {
+    "Id": "2599f1c3-51d5-46f9-8be5-03862d1aa867",
+    "Description": "fare",
+    "Amount": 50,
+    "Category": "Transport",
+    "Date": "2026-07-31T00:00:00+03:00"
+  },
+  {
+    "Id": "0573391c-a15b-43ea-a6fe-33f14efb00d9",
+    "Description": "transport",
+    "Amount": 280,
+    "Category": "Transport",
+    "Date": "2026-08-06T00:00:00+03:00"
+  },
+  {
+    "Id": "9bf0cd0c-e1b7-438d-8b02-5745228103e8",
+    "Description": "food",
+    "Amount": 545,
+    "Category": "Food",
+    "Date": "2026-08-06T00:00:00+03:00"
+  },
+  {
+    "Id": "98fd73ef-c921-4219-824a-bffc8c089848",
+    "Description": "transport",
+    "Amount": 150,
+    "Category": "Transport",
+    "Date": "2026-08-06T00:00:00+03:00"
+  },
+  {
+    "Id": "b4283e61-5691-4328-bbcb-69ceedb15b37",
+    "Description": "misc",
+    "Amount": 1500,
+    "Category": "Bills",
+    "Date": "2026-08-06T00:00:00+03:00"
+  },
+  {
+    "Id": "fa477a8b-77e9-43b5-8b5b-e3fc4f5a38c1",
+    "Description": "transport",
+    "Amount": 170,
+    "Category": "Transport",
+    "Date": "2026-08-01T00:00:00"
+  },
+  {
+    "Id": "4f2d93ed-5f4e-4bb9-b2e1-4e7db017ebec",
+    "Description": "transport",
+    "Amount": 200,
+    "Category": "Transport",
+    "Date": "2026-08-06T00:00:00+03:00"
+  },
+  {
+    "Id": "6aa44330-2eb6-4417-80eb-48fcad2b5219",
+    "Description": "snack",
+    "Amount": 70,
+    "Category": "Food",
+    "Date": "2026-08-06T00:00:00+03:00"
+  },
+  {
+    "Id": "2466b676-ee32-4370-8d2e-aa6325ad7d05",
+    "Description": "transport",
+    "Amount": 50,
+    "Category": "Transport",
+    "Date": "2026-08-06T00:00:00+03:00"
+  },
+  {
+    "Id": "7b4d2b64-dd9d-4c87-8178-a74720517032",
+    "Description": "transport",
+    "Amount": 200,
+    "Category": "Transport",
+    "Date": "2026-08-06T00:00:00+03:00"
+  },
+  {
+    "Id": "98140d5e-e80d-4965-b62c-0142980cd51d",
+    "Description": "bundles",
+    "Amount": 150,
+    "Category": "Bills",
+    "Date": "2026-08-06T00:00:00+03:00"
+  },
+  {
+    "Id": "de8d35f8-8a3d-46e0-a9dc-4b9d54302fe3",
+    "Description": "transport",
+    "Amount": 790,
+    "Category": "Bills",
+    "Date": "2026-08-06T00:00:00+03:00"
+  },
+  {
+    "Id": "d2770069-7dc6-4b1f-8f78-a41a386d62d9",
+    "Description": "bundles and airtime",
+    "Amount": 150,
+    "Category": "Bills",
+    "Date": "2026-08-06T00:00:00+03:00"
+  },
+  {
+    "Id": "baff04de-4fd4-41ca-b557-7ecc21889536",
+    "Description": "transport",
+    "Amount": 200,
+    "Category": "Bills",
+    "Date": "2026-08-06T00:00:00+03:00"
+  },
+  {
+    "Id": "b5e63f36-ca33-4033-af03-d490687bdcfd",
+    "Description": "clothes ",
+    "Amount": 250,
+    "Category": "Bills",
+    "Date": "2026-08-07T00:00:00+03:00"
+  },
+  {
+    "Id": "b639cb19-64a9-4bfc-8125-775304f1c6cf",
+    "Description": "lunch date",
+    "Amount": 1000,
+    "Category": "Entertainment/Enjoyment",
+    "Date": "2026-08-07T00:00:00+03:00"
   }
 ]

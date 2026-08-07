@@ -2,6 +2,7 @@
 @rendermode InteractiveServer
 @using ExpenseTracker.Models
 @inject ExpenseTracker.Services.ExpenseService ExpenseService
+@inject ExpenseTracker.Services.CategoryService CategoryService
 @inject NavigationManager Nav
 
 <PageTitle>Christa's Coins</PageTitle>
@@ -25,10 +26,10 @@
     <div class="mb-3">
         <label>Category</label>
         <InputSelect class="form-control" @bind-Value="newExpense.Category">
-            <option value="General">General</option>
-            <option value="Food">Food</option>
-            <option value="Transport">Transport</option>
-            <option value="Bills">Bills</option>
+            @foreach (var cat in categories)
+            {
+                <option value="@cat.Name">@cat.Name</option>
+            }
         </InputSelect>
     </div>
 
@@ -42,6 +43,16 @@
 
 @code {
     private Expense newExpense = new();
+    private List<ExpenseTracker.Models.Category> categories = new();
+
+    protected override void OnInitialized()
+    {
+        categories = CategoryService.GetAll();
+        if (categories.Count > 0)
+        {
+            newExpense.Category = categories[0].Name;
+        }
+    }
 
     private async Task HandleSubmit()
     {

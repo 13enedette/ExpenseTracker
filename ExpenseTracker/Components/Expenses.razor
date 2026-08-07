@@ -1,6 +1,7 @@
 ﻿@page "/expenses"
 @rendermode InteractiveServer
 @inject ExpenseTracker.Services.ExpenseService ExpenseService
+@inject IJSRuntime JS
 
 <PageTitle>Christa's Coins</PageTitle>
 
@@ -23,34 +24,73 @@
 
 <a href="/add-expense" class="btn btn-accent mb-3">+ Add expense</a>
 
-<div class="transactions-panel">
-    <p style="font-weight:500;margin-bottom:12px;">Recent transactions</p>
-    @foreach (var expense in expenses)
-    {
-        <div class="transaction-row">
-            <div>
-                <div>@expense.Description</div>
-                <div style="font-size:12px;color:var(--text-secondary);">@expense.Category · @expense.Date.ToShortDateString()</div>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start;">
+    <div class="transactions-panel">
+        <p style="font-weight:500;margin-bottom:12px;">Recent transactions</p>
+        @foreach (var expense in expenses)
+        {
+            <div class="transaction-row">
+                <div>
+                    <div>@expense.Description</div>
+                    <div style="font-size:12px;color:var(--text-secondary);">@expense.Category · @expense.Date.ToShortDateString()</div>
+                </div>
+                <div style="display:flex;align-items:center;gap:12px;">
+                    <span class="amount-negative">-@expense.Amount.ToString("C")</span>
+                    <button class="btn btn-sm" @onclick="() => Delete(expense.Id)">Delete</button>
+                </div>
             </div>
-            <div style="display:flex;align-items:center;gap:12px;">
-                <span class="amount-negative">-@expense.Amount.ToString("C")</span>
-                <button class="btn btn-sm" @onclick="() => Delete(expense.Id)">Delete</button>
-            </div>
+        }
+    </div>
+
+    <div class="transactions-panel">
+        <p style="font-weight:500;margin-bottom:12px;">Spending by category</p>
+        <div style="height:260px;">
+            <canvas id="categoryChart"></canvas>
         </div>
-    }
+    </div>
 </div>
 
 @code {
     private List<ExpenseTracker.Models.Expense> expenses = new();
+
+    // Palette pulled from the theme so the chart matches the rest of the app
+    private readonly string[] chartColors = new[]
+ {
+    "#0000FF", "#000075", "#B8B8FF", "#00001A"
+};
 
     protected override void OnInitialized()
     {
         expenses = ExpenseService.GetAll();
     }
 
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        await RenderChart();
+    }
+
+    private async Task RenderChart()
+    {
+        var grouped = expenses
+            .GroupBy(e => e.Category)
+            .Select(g => new { Category = g.Key, Total = g.Sum(e => e.Amount) })
+            .OrderByDescending(g => g.Total)
+            .ToList();
+
+        var labels = grouped.Select(g => g.Category).ToArray();
+        var data = grouped.Select(g => g.Total).ToArray();
+        var colors = chartColors.Take(labels.Length).ToArray();
+
+        if (labels.Length > 0)
+        {
+            await JS.InvokeVoidAsync("renderCategoryChart", labels, data, colors);
+        }
+    }
+
     private async Task Delete(Guid id)
     {
         await ExpenseService.DeleteAsync(id);
         expenses = ExpenseService.GetAll();
+        await RenderChart();
     }
 }

@@ -1,0 +1,75 @@
+﻿@page "/settings"
+@rendermode InteractiveServer
+@using System.Text.Json
+@inject ExpenseTracker.Services.ExpenseService ExpenseService
+@inject IJSRuntime JS
+@inject ExpenseTracker.Services.ProfileService ProfileService
+
+<PageTitle>Christa's Coins</PageTitle>
+
+<h3>Settings</h3>
+
+<div class="transactions-panel" style="margin-bottom:16px;">
+    <p style="font-weight:500;margin-bottom:8px;">Export your data</p>
+    <p style="font-size:13px;color:var(--text-secondary);margin-bottom:12px;">Download all your expense records as a JSON file.</p>
+    <button class="btn btn-accent" @onclick="ExportData">Export as JSON</button>
+</div>
+
+<div class="transactions-panel">
+    <p style="font-weight:500;margin-bottom:8px;">Danger zone</p>
+    <p style="font-size:13px;color:var(--text-secondary);margin-bottom:12px;">This permanently deletes all expenses. This cannot be undone.</p>
+    <button class="btn" style="background:var(--danger);color:white;border:none;" @onclick="ConfirmClearAll">Clear all expense data</button>
+</div>
+
+<div class="transactions-panel" style="margin-bottom:16px;">
+    <p style="font-weight:500;margin-bottom:8px;">Edit profile</p>
+    <div style="display:flex;flex-direction:column;gap:8px;max-width:360px;">
+        <div>
+            <label style="font-size:12px;color:var(--text-secondary);">Display name</label>
+            <input class="form-control" @bind="displayName" />
+        </div>
+        <div>
+            <label style="font-size:12px;color:var(--text-secondary);">Greeting message</label>
+            <input class="form-control" @bind="greeting" />
+        </div>
+        <button class="btn btn-accent" style="width:fit-content;" @onclick="SaveProfile">Save profile</button>
+        @if (saved)
+        {
+            <span style="font-size:12px;color:var(--success);">Saved!</span>
+        }
+    </div>
+</div>
+
+@code {
+    private async Task ExportData()
+    {
+        var expenses = ExpenseService.GetAll();
+        var json = JsonSerializer.Serialize(expenses, new JsonSerializerOptions { WriteIndented = true });
+        await JS.InvokeVoidAsync("downloadFile", "christas-coins-export.json", "application/json", json);
+    }
+
+    private async Task ConfirmClearAll()
+    {
+        var confirmed = await JS.InvokeAsync<bool>("confirm", "Are you sure you want to delete all expense data? This cannot be undone.");
+        if (confirmed)
+        {
+            await ExpenseService.ClearAllAsync();
+        }
+    }
+    private string displayName = string.Empty;
+    private string greeting = string.Empty;
+    private bool saved = false;
+
+    protected override void OnInitialized()
+    {
+        var profile = ProfileService.Get();
+        displayName = profile.DisplayName;
+        greeting = profile.Greeting;
+    }
+
+    private async Task SaveProfile()
+    {
+        await ProfileService.UpdateAsync(displayName, greeting);
+        saved = true;
+    }
+}

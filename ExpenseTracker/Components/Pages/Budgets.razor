@@ -1,0 +1,91 @@
+﻿@page "/budgets"
+@rendermode InteractiveServer
+@inject ExpenseTracker.Services.BudgetService BudgetService
+@inject ExpenseTracker.Services.CategoryService CategoryService
+@inject ExpenseTracker.Services.ExpenseService ExpenseService
+
+<PageTitle>Christa's Coins</PageTitle>
+
+<h3>Budgets</h3>
+
+<div class="transactions-panel" style="margin-bottom:16px;">
+    <p style="font-weight:500;margin-bottom:12px;">Set a monthly limit</p>
+    <div style="display:flex;gap:8px;align-items:center;">
+        <select class="form-control" style="max-width:200px;" @bind="selectedCategory">
+            @foreach (var cat in categories)
+            {
+                <option value="@cat.Name">@cat.Name</option>
+            }
+        </select>
+        <input type="number" class="form-control" style="max-width:160px;" placeholder="Amount" @bind="limitInput" />
+        <button class="btn btn-accent" @onclick="SaveLimit">Save</button>
+    </div>
+</div>
+
+<div class="transactions-panel">
+    <p style="font-weight:500;margin-bottom:12px;">Monthly progress</p>
+
+    @if (!budgetedCategories.Any())
+    {
+        <p style="color:var(--text-secondary);font-size:13px;">No budgets set yet. Add one above to start tracking.</p>
+    }
+
+    @foreach (var item in budgetedCategories)
+    {
+        var percent = item.Limit > 0 ? Math.Min(100, (double)(item.Spent / item.Limit * 100)) : 0;
+        var barColor = percent >= 100 ? "var(--danger)" : "var(--accent)";
+
+        <div style="margin-bottom:16px;">
+            <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:6px;">
+                <span>@item.CategoryName</span>
+                <span>@item.Spent.ToString("C") / @item.Limit.ToString("C")</span>
+            </div>
+            <div style="background:var(--border-soft);border-radius:6px;height:8px;overflow:hidden;">
+                <div style="width:@(percent)%;background:@barColor;height:100%;"></div>
+            </div>
+        </div>
+    }
+</div>
+
+@code {
+    private List<ExpenseTracker.Models.Category> categories = new();
+    private string selectedCategory = string.Empty;
+    private decimal limitInput;
+
+    private List<(string CategoryName, decimal Spent, decimal Limit)> budgetedCategories = new();
+
+    protected override void OnInitialized()
+    {
+        LoadData();
+    }
+
+    private void LoadData()
+    {
+        categories = CategoryService.GetAll();
+        if (categories.Any() && string.IsNullOrEmpty(selectedCategory))
+        {
+            selectedCategory = categories[0].Name;
+        }
+
+        var budgets = BudgetService.GetAll();
+        var expenses = ExpenseService.GetAll()
+            .Where(e => e.Date.Month == DateTime.Today.Month && e.Date.Year == DateTime.Today.Year)
+            .ToList();
+
+        budgetedCategories = budgets.Select(b => (
+            CategoryName: b.CategoryName,
+            Spent: expenses.Where(e => e.Category == b.CategoryName).Sum(e => e.Amount),
+            Limit: b.MonthlyLimit
+        )).ToList();
+    }
+
+    private async Task SaveLimit()
+    {
+        if (!string.IsNullOrWhiteSpace(selectedCategory) && limitInput > 0)
+        {
+            await BudgetService.SetLimitAsync(selectedCategory, limitInput);
+            limitInput = 0;
+            LoadData();
+        }
+    }
+}

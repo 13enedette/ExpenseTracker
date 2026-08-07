@@ -1,0 +1,116 @@
+﻿@page "/goals"
+@rendermode InteractiveServer
+@inject ExpenseTracker.Services.GoalService GoalService
+
+<PageTitle>Christa's Coins</PageTitle>
+
+<h3>Goals</h3>
+
+<div class="transactions-panel" style="margin-bottom:16px;">
+    <p style="font-weight:500;margin-bottom:12px;">Create a new goal</p>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <input class="form-control" style="max-width:220px;" placeholder="e.g. Vacation in Bali" @bind="newGoalName" />
+        <input type="number" class="form-control" style="max-width:160px;" placeholder="Target amount" @bind="newGoalTarget" />
+        <input type="date" class="form-control" style="max-width:180px;" @bind="newGoalDate" />
+        <button class="btn btn-accent" @onclick="CreateGoal">Add goal</button>
+    </div>
+</div>
+
+@if (!goals.Any())
+{
+    <div class="transactions-panel">
+        <p style="color:var(--text-secondary);font-size:13px;">No goals yet. Add one above to start saving toward something.</p>
+    </div>
+}
+
+<div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(260px, 1fr));gap:16px;">
+    @foreach (var goal in goals)
+    {
+        var percent = goal.TargetAmount > 0 ? Math.Min(100, (double)(goal.SavedAmount / goal.TargetAmount * 100)) : 0;
+
+        <div class="transactions-panel">
+            <div style="display:flex;justify-content:space-between;align-items:start;">
+                <div>
+                    <p style="font-weight:500;margin:0 0 4px;">@goal.Name</p>
+                    @if (goal.TargetDate.HasValue)
+                    {
+                        <p style="font-size:12px;color:var(--text-secondary);margin:0 0 8px;">By @goal.TargetDate.Value.ToShortDateString()</p>
+                    }
+                </div>
+                <button class="btn btn-sm" @onclick="() => DeleteGoal(goal.Id)">Delete</button>
+            </div>
+
+            <p style="font-size:18px;font-weight:600;color:var(--accent-dark);margin:8px 0 4px;">
+                @goal.SavedAmount.ToString("C") <span style="font-size:13px;font-weight:400;color:var(--text-secondary);">/ @goal.TargetAmount.ToString("C")</span>
+            </p>
+
+            <div style="background:var(--border-soft);border-radius:6px;height:8px;overflow:hidden;margin-bottom:12px;">
+                <div style="width:@(percent)%;background:var(--accent);height:100%;"></div>
+            </div>
+
+            <div style="display:flex;gap:8px;">
+                <input type="number" class="form-control" style="max-width:140px;" placeholder="Add amount" @bind="contributionInputs[goal.Id]" />
+                <button class="btn btn-sm btn-accent" @onclick="() => Contribute(goal.Id)">Add funds</button>
+            </div>
+        </div>
+    }
+</div>
+
+@code {
+    private List<ExpenseTracker.Models.Goal> goals = new();
+    private Dictionary<Guid, decimal> contributionInputs = new();
+
+    private string newGoalName = string.Empty;
+    private decimal newGoalTarget;
+    private DateTime? newGoalDate;
+
+    protected override void OnInitialized()
+    {
+        LoadData();
+    }
+
+    private void LoadData()
+    {
+        goals = GoalService.GetAll();
+        foreach (var g in goals)
+        {
+            if (!contributionInputs.ContainsKey(g.Id))
+            {
+                contributionInputs[g.Id] = 0;
+            }
+        }
+    }
+
+    private async Task CreateGoal()
+    {
+        if (string.IsNullOrWhiteSpace(newGoalName) || newGoalTarget <= 0) return;
+
+        await GoalService.AddAsync(new ExpenseTracker.Models.Goal
+        {
+            Name = newGoalName.Trim(),
+            TargetAmount = newGoalTarget,
+            TargetDate = newGoalDate
+        });
+
+        newGoalName = string.Empty;
+        newGoalTarget = 0;
+        newGoalDate = null;
+        LoadData();
+    }
+
+    private async Task Contribute(Guid id)
+    {
+        if (contributionInputs.TryGetValue(id, out var amount) && amount > 0)
+        {
+            await GoalService.AddContributionAsync(id, amount);
+            contributionInputs[id] = 0;
+            LoadData();
+        }
+    }
+
+    private async Task DeleteGoal(Guid id)
+    {
+        await GoalService.DeleteAsync(id);
+        LoadData();
+    }
+}

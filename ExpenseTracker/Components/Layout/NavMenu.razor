@@ -1,4 +1,6 @@
-﻿<div class="top-row ps-3 navbar navbar-dark">
+﻿@inject ExpenseTracker.Services.ProfileService ProfileService
+@implements IDisposable
+<div class="top-row ps-3 navbar navbar-dark">
     <div class="container-fluid">
         <a class="navbar-brand" href="">Christa's Coins</a>
     </div>
@@ -10,14 +12,66 @@
     <nav class="nav flex-column">
         <div class="nav-item px-3">
             <NavLink class="nav-link" href="expenses" Match="NavLinkMatch.All">
-                <span class="bi bi-list-nested-nav-menu" aria-hidden="true"></span> Dashboard
+                <i class="bi bi-grid-fill" aria-hidden="true"></i> Dashboard
             </NavLink>
         </div>
-
         <div class="nav-item px-3">
             <NavLink class="nav-link" href="add-expense">
-                <span class="bi bi-plus-square-fill-nav-menu" aria-hidden="true"></span> Add expense
+                <i class="bi bi-arrow-left-right" aria-hidden="true"></i> Transactions
+            </NavLink>
+        </div>
+        <div class="nav-item px-3">
+            <NavLink class="nav-link" href="categories">
+                <i class="bi bi-tags-fill" aria-hidden="true"></i> Categories
+            </NavLink>
+        </div>
+        <div class="nav-item px-3">
+            <NavLink class="nav-link" href="budgets">
+                <i class="bi bi-wallet2" aria-hidden="true"></i> Budgets
+            </NavLink>
+        </div>
+        <div class="nav-item px-3">
+            <NavLink class="nav-link" href="goals">
+                <i class="bi bi-bullseye" aria-hidden="true"></i> Goals
+            </NavLink>
+        </div>
+        <div class="nav-item px-3">
+            <NavLink class="nav-link" href="reports">
+                <i class="bi bi-bar-chart-fill" aria-hidden="true"></i> Reports
+            </NavLink>
+        </div>
+        <div class="nav-item px-3">
+            <NavLink class="nav-link" href="calendar">
+                <i class="bi bi-calendar3" aria-hidden="true"></i> Calendar
+            </NavLink>
+        </div>
+        <div class="nav-item px-3">
+            <NavLink class="nav-link" href="settings">
+                <i class="bi bi-gear-fill" aria-hidden="true"></i> Settings
             </NavLink>
         </div>
     </nav>
+
+    <div class="profile-card">
+        <p class="profile-greeting">Hello, @ProfileService.Get().DisplayName! 💛</p>
+        <p class="profile-subtext">@ProfileService.Get().Greeting</p>
+        <a href="/settings" class="btn-edit-profile">Edit profile</a>
+    </div>
 </div>
+
+@code {
+    protected override void OnInitialized()
+    {
+        ProfileService.OnChange += HandleProfileChanged;
+    }
+
+    private void HandleProfileChanged()
+    {
+        InvokeAsync(StateHasChanged);
+    }
+
+    public void Dispose()
+    {
+        ProfileService.OnChange -= HandleProfileChanged;
+    }
+}

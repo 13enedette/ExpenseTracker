@@ -1,0 +1,120 @@
+﻿@page "/reports"
+@rendermode InteractiveServer
+@inject ExpenseTracker.Services.ExpenseService ExpenseService
+@inject IJSRuntime JS
+
+<PageTitle>Christa's Coins</PageTitle>
+
+<h3>Reports</h3>
+
+<div class="summary-row">
+    <div class="summary-card">
+        <p class="label">Total spent (all time)</p>
+        <p class="value">@ExpenseService.GetTotal().ToString("C")</p>
+    </div>
+    <div class="summary-card">
+        <p class="label">Average per month</p>
+        <p class="value">@averagePerMonth.ToString("C")</p>
+    </div>
+    <div class="summary-card accent">
+        <p class="label">Highest spending month</p>
+        <p class="value">@highestMonthLabel</p>
+    </div>
+</div>
+
+<div style="display:grid;grid-template-columns:1.4fr 1fr;gap:16px;align-items:start;">
+    <div class="transactions-panel">
+        <p style="font-weight:500;margin-bottom:12px;">Spending by month</p>
+        <div style="height:280px;">
+            <canvas id="monthlyChart"></canvas>
+        </div>
+    </div>
+
+    <div class="transactions-panel">
+        <p style="font-weight:500;margin-bottom:12px;">Spending by category</p>
+        <div style="height:280px;">
+            <canvas id="reportCategoryChart"></canvas>
+        </div>
+    </div>
+</div>
+
+@code {
+    private List<ExpenseTracker.Models.Expense> expenses = new();
+    private decimal averagePerMonth;
+    private string highestMonthLabel = "-";
+
+    private readonly string[] chartColors = new[]
+    {
+        "#F0C75E", "#D98E73", "#B5623F", "#8C7F6C", "#5C7A3F", "#7A93A6"
+    };
+
+    protected override void OnInitialized()
+    {
+        expenses = ExpenseService.GetAll();
+        ComputeSummary();
+    }
+
+    private void ComputeSummary()
+    {
+        if (!expenses.Any())
+        {
+            averagePerMonth = 0;
+            highestMonthLabel = "-";
+            return;
+        }
+
+        var byMonth = expenses
+            .GroupBy(e => new { e.Date.Year, e.Date.Month })
+            .Select(g => new { g.Key.Year, g.Key.Month, Total = g.Sum(e => e.Amount) })
+            .OrderBy(g => g.Year).ThenBy(g => g.Month)
+            .ToList();
+
+        averagePerMonth = byMonth.Any() ? byMonth.Average(g => g.Total) : 0;
+
+        var highest = byMonth.OrderByDescending(g => g.Total).FirstOrDefault();
+        if (highest != null)
+        {
+            highestMonthLabel = new DateTime(highest.Year, highest.Month, 1).ToString("MMMM yyyy");
+        }
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        await RenderCharts();
+    }
+
+    private async Task RenderCharts()
+    {
+        // Monthly trend (last 6 months with data)
+        var byMonth = expenses
+            .GroupBy(e => new { e.Date.Year, e.Date.Month })
+            .Select(g => new { g.Key.Year, g.Key.Month, Total = g.Sum(e => e.Amount) })
+            .OrderBy(g => g.Year).ThenBy(g => g.Month)
+            .TakeLast(6)
+            .ToList();
+
+        var monthLabels = byMonth.Select(g => new DateTime(g.Year, g.Month, 1).ToString("MMM yyyy")).ToArray();
+        var monthData = byMonth.Select(g => g.Total).ToArray();
+
+        if (monthLabels.Length > 0)
+        {
+            await JS.InvokeVoidAsync("renderMonthlyChart", monthLabels, monthData);
+        }
+
+        // Category breakdown
+        var byCategory = expenses
+            .GroupBy(e => e.Category)
+            .Select(g => new { Category = g.Key, Total = g.Sum(e => e.Amount) })
+            .OrderByDescending(g => g.Total)
+            .ToList();
+
+        var catLabels = byCategory.Select(g => g.Category).ToArray();
+        var catData = byCategory.Select(g => g.Total).ToArray();
+        var catColors = chartColors.Take(catLabels.Length).ToArray();
+
+        if (catLabels.Length > 0)
+        {
+            await JS.InvokeVoidAsync("renderCategoryChart", catLabels, catData, catColors, "reportCategoryChart");
+        }
+    }
+}

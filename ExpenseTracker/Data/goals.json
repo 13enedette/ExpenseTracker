@@ -1,0 +1,23 @@
+[
+  {
+    "Id": "5ee78179-e7b3-4a89-b251-32ca63a51e90",
+    "Name": "Vacation in diani",
+    "TargetAmount": 15000,
+    "SavedAmount": 10000,
+    "TargetDate": "2026-08-18T00:00:00"
+  },
+  {
+    "Id": "a293a2a1-e021-4b47-b13a-a27e7c10026d",
+    "Name": "Lunch/ dinner with gabbie",
+    "TargetAmount": 5000,
+    "SavedAmount": 0,
+    "TargetDate": "2026-08-28T00:00:00"
+  },
+  {
+    "Id": "2d8c161b-84c9-4099-88f5-eb1c84563653",
+    "Name": "kola misc money",
+    "TargetAmount": 6000,
+    "SavedAmount": 0,
+    "TargetDate": "2026-08-29T00:00:00"
+  }
+]

@@ -1,0 +1,121 @@
+﻿@page "/calendar"
+@rendermode InteractiveServer
+@inject ExpenseTracker.Services.ExpenseService ExpenseService
+
+<PageTitle>Christa's Coins</PageTitle>
+
+<h3>Calendar</h3>
+
+<div class="transactions-panel">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">
+        <button class="btn btn-sm" @onclick="PreviousMonth">&larr; Prev</button>
+        <p style="font-weight:500;margin:0;">@currentMonth.ToString("MMMM yyyy")</p>
+        <button class="btn btn-sm" @onclick="NextMonth">Next &rarr;</button>
+    </div>
+
+    <div style="display:grid;grid-template-columns:repeat(7,1fr);gap:6px;text-align:center;font-size:11px;color:var(--text-secondary);margin-bottom:6px;">
+        <span>Sun</span><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span>
+    </div>
+
+    <div style="display:grid;grid-template-columns:repeat(7,1fr);gap:6px;">
+        @for (int i = 0; i < leadingBlanks; i++)
+        {
+            <div></div>
+        }
+        @foreach (var day in daysInMonth)
+        {
+            var total = dailyTotals.TryGetValue(day, out var t) ? t : 0;
+            var isSelected = selectedDay == day;
+
+            <div style="background:@(isSelected ? "var(--accent)" : "var(--bg-page)");border-radius:8px;padding:8px 4px;cursor:pointer;min-height:56px;"
+                 @onclick="() => SelectDay(day)">
+                <div style="font-size:12px;color:@(isSelected ? "var(--accent-dark)" : "var(--text-primary)");">@day.Day</div>
+                @if (total > 0)
+                {
+                    <div style="font-size:10px;color:@(isSelected ? "var(--accent-dark)" : "var(--danger)");margin-top:4px;">@total.ToString("C0")</div>
+                }
+            </div>
+        }
+    </div>
+</div>
+
+@if (selectedDay.HasValue)
+{
+    <div class="transactions-panel" style="margin-top:16px;">
+        <p style="font-weight:500;margin-bottom:12px;">@selectedDay.Value.ToString("dddd, MMMM d")</p>
+
+        @{
+            var dayExpenses = expenses.Where(e => e.Date.Date == selectedDay.Value.Date).ToList();
+        }
+
+        @if (!dayExpenses.Any())
+        {
+            <p style="color:var(--text-secondary);font-size:13px;">No expenses logged this day.</p>
+        }
+        else
+        {
+            @foreach (var expense in dayExpenses)
+            {
+                <div class="transaction-row">
+                    <div>
+                        <div>@expense.Description</div>
+                        <div style="font-size:12px;color:var(--text-secondary);">@expense.Category</div>
+                    </div>
+                    <span class="amount-negative">-@expense.Amount.ToString("C")</span>
+                </div>
+            }
+        }
+    </div>
+}
+
+@code {
+    private DateTime currentMonth = new(DateTime.Today.Year, DateTime.Today.Month, 1);
+    private List<ExpenseTracker.Models.Expense> expenses = new();
+    private List<DateTime> daysInMonth = new();
+    private Dictionary<DateTime, decimal> dailyTotals = new();
+    private int leadingBlanks;
+    private DateTime? selectedDay;
+
+    protected override void OnInitialized()
+    {
+        expenses = ExpenseService.GetAll();
+        BuildMonth();
+    }
+
+    private void BuildMonth()
+    {
+        daysInMonth.Clear();
+        dailyTotals.Clear();
+
+        var firstDay = new DateTime(currentMonth.Year, currentMonth.Month, 1);
+        var daysCount = DateTime.DaysInMonth(currentMonth.Year, currentMonth.Month);
+        leadingBlanks = (int)firstDay.DayOfWeek;
+
+        for (int i = 0; i < daysCount; i++)
+        {
+            var day = firstDay.AddDays(i);
+            daysInMonth.Add(day);
+            var total = expenses.Where(e => e.Date.Date == day.Date).Sum(e => e.Amount);
+            dailyTotals[day] = total;
+        }
+    }
+
+    private void PreviousMonth()
+    {
+        currentMonth = currentMonth.AddMonths(-1);
+        selectedDay = null;
+        BuildMonth();
+    }
+
+    private void NextMonth()
+    {
+        currentMonth = currentMonth.AddMonths(1);
+        selectedDay = null;
+        BuildMonth();
+    }
+
+    private void SelectDay(DateTime day)
+    {
+        selectedDay = selectedDay == day ? null : day;
+    }
+}

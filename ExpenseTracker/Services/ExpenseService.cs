@@ -62,6 +62,19 @@ public class ExpenseService
             _lock.Release();
         }
     }
+    public async Task ClearAllAsync()
+    {
+        await _lock.WaitAsync();
+        try
+        {
+            _expenses.Clear();
+            await SaveToDiskAsync();
+        }
+        finally
+        {
+            _lock.Release();
+        }
+    }
 
     public decimal GetTotal() => _expenses.Sum(e => e.Amount);
 }
